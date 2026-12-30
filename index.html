@@ -12,6 +12,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- אייקונים מ-Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- הגדרות Firebase לסנכרון בזמן אמת בין כל ההורים -->
+    <script>
+        window.__app_id = window.__app_id || 'bet-shemesh-emuna-petition';
+        window.PETITION_FIREBASE_CONFIG = window.__firebase_config
+            ? JSON.parse(window.__firebase_config)
+            : {
+                apiKey: "AIzaSyAnPQIANFdlpj6M4Ou1u4V-1BT1NzFtOGE",
+                authDomain: "uzuma-3b16d.firebaseapp.com",
+                projectId: "uzuma-3b16d",
+                storageBucket: "uzuma-3b16d.firebasestorage.app",
+                messagingSenderId: "1024855905946",
+                appId: "1:1024855905946:web:a6ffbf5e66b008b8603123",
+                measurementId: "G-RNM1E81QQ1"
+            };
+    </script>
     <script>
         tailwind.config = {
             theme: {
@@ -38,11 +53,9 @@
             background-color: #f4f7fb;
             color: #1e293b;
         }
-        /* אנימציה רכה לפס ההתקדמות */
         .progress-fill {
             transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        /* עיצוב עדין לפוקוס בשדות הטופס */
         input:focus, select:focus, textarea:focus {
             outline: none;
             box-shadow: 0 0 0 3px rgba(31, 68, 122, 0.15);
@@ -61,10 +74,14 @@
                 <span class="font-bold text-base sm:text-lg tracking-tight">עצומת הורי בית שמש</span>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="shareOnWhatsApp()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition shadow-sm">
+                <button type="button" onclick="shareOnWhatsApp()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition shadow-sm">
                     <i data-lucide="share-2" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">שתף בווטסאפ</span>
                     <span class="sm:hidden">שיתוף</span>
+                </button>
+                <button type="button" onclick="copyShareMessage()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition border border-white/15">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">העתק הודעה</span>
                 </button>
                 <a href="#sign-section" class="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition shadow-sm">
                     חתמו עכשיו
@@ -73,9 +90,21 @@
         </div>
     </header>
 
+    <!-- באנר סטטוס סנכרון -->
+    <div id="sync-status-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-950 px-4 py-3 text-xs sm:text-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-start sm:items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0"></i>
+                <span id="sync-status-text"></span>
+            </div>
+            <button type="button" onclick="openConfigModal()" class="self-start sm:self-auto shrink-0 bg-amber-900 hover:bg-amber-800 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+                הגדרת סנכרון משותף
+            </button>
+        </div>
+    </div>
+
     <!-- אזור פתיחה ראשי (Hero Section) -->
     <section class="bg-gradient-to-b from-navy-900 via-navy-800 to-navy-700 text-white pt-10 pb-14 px-4 sm:px-6 relative overflow-hidden">
-        <!-- עיטור רקע עדין -->
         <div class="absolute inset-0 opacity-10 pointer-events-none">
             <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-300 blur-3xl"></div>
             <div class="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-blue-400 blur-3xl"></div>
@@ -93,7 +122,7 @@
                 פנייה משותפת של הורי ילדי המעון אל ראש העיר והנהלת עיריית בית שמש בבקשה להבטיח לילדינו סביבה חינוכית בטוחה, יציבה ומיטבית.
             </p>
 
-            <!-- כרטיס מד חתימות (Progress Card) -->
+            <!-- כרטיס מד חתימות -->
             <div class="bg-white text-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl max-w-xl mx-auto text-right">
                 <div class="flex items-end justify-between mb-2">
                     <div>
@@ -105,7 +134,6 @@
                     </div>
                     <span id="progress-percent" class="text-lg sm:text-xl font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl">0%</span>
                 </div>
-                <!-- פס התקדמות -->
                 <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
                     <div id="progress-bar" class="progress-fill h-full bg-gradient-to-l from-emerald-500 to-teal-600 rounded-full" style="width: 0%;"></div>
                 </div>
@@ -117,11 +145,11 @@
         </div>
     </section>
 
-    <!-- תוכן מרכזי: מכתב העצומה + טופס חתימה -->
+    <!-- תוכן מרכזי -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-            <!-- עמודה ימנית (7/12): נוסח העצומה הרשמי -->
+            <!-- נוסח העצומה -->
             <div class="lg:col-span-7 space-y-6">
                 <article class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                     <div class="bg-skysoft px-6 py-4 border-b border-blue-100 flex items-center justify-between flex-wrap gap-2">
@@ -129,7 +157,7 @@
                             <i data-lucide="scroll-text" class="w-5 h-5 text-navy-700"></i>
                             נוסח העצומה לעירייה
                         </div>
-                        <button id="toggle-edit-btn" onclick="toggleLetterEdit()" class="text-xs font-medium text-navy-700 hover:text-navy-900 bg-white border border-blue-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                        <button id="toggle-edit-btn" type="button" onclick="toggleLetterEdit()" class="text-xs font-medium text-navy-700 hover:text-navy-900 bg-white border border-blue-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             <span>עריכת הנוסח</span>
                         </button>
@@ -141,7 +169,6 @@
                             <p><strong class="text-navy-900">הנדון:</strong> פנייה דחופה של הורי מעון "אמונה" בבית שמש – דרישה להחלפת רשת הפעלת המעון בעקבות חשד להתעללות ואובדן אמון מוחלט</p>
                         </div>
 
-                        <!-- תצוגת המכתב -->
                         <div id="letter-content" class="space-y-4">
                             <p>אנו, החתומים מטה, הורים לפעוטות וילדים הרשומים במעון "אמונה" בבית שמש, פונים אליכם בדחיפות ומתוך דאגה עמוקה לביטחונם, שלומם ורווחתם של ילדינו.</p>
                             <p>פנייתנו הדחופה מגיעה בעקבות החשד החמור להתעללות במעון "אמונה" בבית שמש, כפי שפורסם בתקשורת (<a href="https://www.mako.co.il/men-men_news/Article-ef2babc4d72a2a1033.htm" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:text-blue-900 underline font-semibold">לצפייה בכתבה שפורסמה במאקו</a>).</p>
@@ -154,12 +181,11 @@
                             <p>בכבוד רב ובציפייה למענה דחוף,<br><strong>הורי ילדי המעון, בית שמש.</strong></p>
                         </div>
 
-                        <!-- אזור עריכת המכתב (מוסתר כברירת מחדל) -->
                         <div id="letter-editor" class="hidden space-y-3">
                             <textarea id="letter-textarea" rows="12" class="w-full p-4 border border-slate-300 rounded-xl text-slate-800 text-sm sm:text-base leading-relaxed focus:border-navy-700"></textarea>
                             <div class="flex items-center gap-2 justify-end">
-                                <button onclick="cancelLetterEdit()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition">ביטול</button>
-                                <button onclick="saveLetterEdit()" class="px-4 py-2 text-sm bg-navy-800 hover:bg-navy-900 text-white font-medium rounded-lg transition">שמירת נוסח</button>
+                                <button type="button" onclick="cancelLetterEdit()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition">ביטול</button>
+                                <button type="button" onclick="saveLetterEdit()" class="px-4 py-2 text-sm bg-navy-800 hover:bg-navy-900 text-white font-medium rounded-lg transition">שמירת נוסח</button>
                             </div>
                         </div>
                     </div>
@@ -197,7 +223,7 @@
                 </div>
             </div>
 
-            <!-- עמודה שמאלית (5/12): טופס חתימה -->
+            <!-- טופס חתימה -->
             <div id="sign-section" class="lg:col-span-5 lg:sticky lg:top-24 scroll-mt-20">
                 <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
                     <div class="bg-navy-800 text-white px-6 py-5">
@@ -209,7 +235,6 @@
                     </div>
 
                     <form id="petition-form" class="p-6 space-y-4">
-                        <!-- שם מלא של ההורה -->
                         <div>
                             <label for="parentName" class="block text-sm font-semibold text-slate-700 mb-1">
                                 שם מלא של ההורה <span class="text-red-500">*</span>
@@ -218,7 +243,6 @@
                                 class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition">
                         </div>
 
-                        <!-- שם הילד/ה -->
                         <div>
                             <label for="childName" class="block text-sm font-semibold text-slate-700 mb-1">
                                 שם הילד/ה <span class="text-red-500">*</span>
@@ -227,7 +251,6 @@
                                 class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition">
                         </div>
 
-                        <!-- קבוצה / כיתה -->
                         <div>
                             <label for="classroom" class="block text-sm font-semibold text-slate-700 mb-1">
                                 קבוצה / כיתה <span class="text-slate-400 font-normal text-xs">(רשות)</span>
@@ -241,7 +264,6 @@
                             </select>
                         </div>
 
-                        <!-- טלפון או אימייל -->
                         <div>
                             <label for="contactInfo" class="block text-sm font-semibold text-slate-700 mb-1">
                                 טלפון או אימייל <span class="text-slate-400 font-normal text-xs">(רשות - לאימות בלבד)</span>
@@ -254,7 +276,6 @@
                             </p>
                         </div>
 
-                        <!-- הערה אישית -->
                         <div>
                             <label for="personalNote" class="block text-sm font-semibold text-slate-700 mb-1">
                                 הערה אישית קצרה <span class="text-slate-400 font-normal text-xs">(רשות)</span>
@@ -263,7 +284,6 @@
                                 class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition resize-none"></textarea>
                         </div>
 
-                        <!-- צ'קבוקס אישור -->
                         <div class="pt-1">
                             <label class="flex items-start gap-2.5 cursor-pointer select-none">
                                 <input type="checkbox" id="consentCheck" required
@@ -274,7 +294,6 @@
                             </label>
                         </div>
 
-                        <!-- כפתור שליחה -->
                         <button type="submit"
                             class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base py-3.5 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
                             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
@@ -285,7 +304,7 @@
             </div>
         </div>
 
-        <!-- אזור רשימת חותמים וייצוא לעירייה -->
+        <!-- רשימת חותמים וייצוא לעירייה -->
         <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-50/70">
                 <div>
@@ -297,26 +316,51 @@
                     <p class="text-xs sm:text-sm text-slate-500 mt-0.5">מוצגים שמות ההורים והילדים בלבד (פרטי הקשר נשמרים חסויים).</p>
                 </div>
 
-                <!-- כפתורי פעולה: שיתוף וייצוא אקסל -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="shareOnWhatsApp()"
+                    <a id="whatsapp-share-link" href="#" target="_blank" rel="noopener noreferrer" onclick="handleWhatsAppLinkClick(event)"
                         class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
                         שתף בווטסאפ
+                    </a>
+                    <button type="button" onclick="copyShareMessage()"
+                        class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium px-4 py-2.5 rounded-xl transition border border-slate-200">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        העתק הודעה
                     </button>
-                    <button onclick="exportToCSV()"
+                    <button type="button" onclick="requestAdminAction('export')"
                         class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                         ייצוא חתימות לאקסל (CSV)
                     </button>
+                    <button id="admin-mode-btn" type="button" onclick="toggleAdminMode()"
+                        class="inline-flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-900 text-sm font-semibold px-3.5 py-2.5 rounded-xl transition border border-amber-200">
+                        <i data-lucide="shield" class="w-4 h-4"></i>
+                        <span id="admin-mode-label">מצב מנהלת</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- רשימת החתימות -->
-            <div class="p-6">
-                <div id="signatures-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- החתימות ירונדרו כאן באמצעות JS -->
+            <!-- סרגל ניהול למנהלת -->
+            <div id="admin-toolbar" class="hidden px-6 py-3.5 bg-amber-50/90 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2 text-amber-950 font-medium">
+                    <i data-lucide="unlock" class="w-4 h-4 text-amber-700"></i>
+                    <span>מצב מנהלת פעיל – ייצוא CSV עם פרטי אימות, מחיקת חתימות או סנכרון חתימות מקומיות לענן.</span>
                 </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="syncLocalToCloud()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+                        העלאת חתימות מקומיות לענן
+                    </button>
+                    <button type="button" onclick="openConfigModal()" class="bg-white hover:bg-amber-100 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300 transition">
+                        הגדרות Firebase
+                    </button>
+                    <button type="button" onclick="lockAdminMode()" class="bg-amber-900 hover:bg-amber-800 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+                        נעילת ניהול
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div id="signatures-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 <div id="empty-state" class="hidden text-center py-10 text-slate-400">
                     <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
                     <p class="text-sm font-medium">עדיין לא נאספו חתימות. היו הראשונים לחתום!</p>
@@ -325,17 +369,16 @@
         </section>
     </main>
 
-    <!-- פוטר -->
     <footer class="bg-slate-900 text-slate-400 py-8 px-4 text-center text-xs sm:text-sm mt-12">
         <div class="max-w-4xl mx-auto space-y-2">
             <p class="text-slate-200 font-medium">יוזמה פרטית של הורי ילדי המעון – בית שמש</p>
-            <p>הנתונים בעמוד זה נשמרים מקומית בדפדפן וניתנים לייצוא מסודר לקובץ אקסל (CSV) עבור הגשה לעירייה.</p>
+            <p>הנתונים מסונכרנים בזמן אמת (כאשר מוגדר Firebase) או נשמרים מקומית כגיבוי, וניתנים לייצוא ל-CSV עבור העירייה.</p>
         </div>
     </footer>
 
-    <!-- מודל הודעת תודה (במקום alert) -->
+    <!-- מודל תודה -->
     <div id="thank-you-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl">
             <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i data-lucide="check-circle" class="w-9 h-9"></i>
             </div>
@@ -344,26 +387,114 @@
                 חתימתך נוספה בהצלחה לעצומה. כדי שנגיע ליעד במהירות, נשמח אם תשתף/תשתפי את העצומה בקבוצת הווטסאפ של ההורים.
             </p>
             <div class="flex flex-col gap-2.5">
-                <button onclick="shareOnWhatsApp(); closeModal();"
+                <a id="modal-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" onclick="handleWhatsAppLinkClick(event); closeModal();"
                     class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
                     <i data-lucide="share-2" class="w-4 h-4"></i>
                     שליחה לקבוצת ההורים בווטסאפ
+                </a>
+                <button type="button" onclick="copyShareMessage()"
+                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl transition">
+                    העתקת הודעה ללוח
                 </button>
-                <button onclick="closeModal()"
-                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 rounded-xl transition">
+                <button type="button" onclick="closeModal()"
+                    class="w-full bg-white hover:bg-slate-50 text-slate-600 font-medium py-2 rounded-xl border border-slate-200 transition">
                     סגירה וחזרה לעצומה
                 </button>
             </div>
         </div>
     </div>
 
-    <script>
-        // קבועים והגדרות
+    <!-- מודל PIN -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-right">
+            <h3 class="text-lg font-extrabold text-navy-900 mb-1">אימות מנהלת העצומה</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                הזיני קוד PIN כדי לייצא חתימות או לנהל את הרשימה (ברירת מחדל: <code class="bg-slate-100 px-1.5 py-0.5 rounded">2026</code>).
+            </p>
+            <form id="pin-form" class="space-y-3">
+                <input type="password" id="pin-input" inputmode="numeric" required placeholder="קוד PIN"
+                    class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700">
+                <p id="pin-error" class="hidden text-xs text-red-600 font-medium">קוד PIN שגוי. נסי שוב.</p>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closePinModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">ביטול</button>
+                    <button type="submit" class="px-4 py-2 text-sm bg-navy-800 hover:bg-navy-900 text-white font-bold rounded-lg">אישור</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- מודל הגדרות Firebase -->
+    <div id="config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl text-right space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-navy-900">הגדרת Firebase לסנכרון בין כל ההורים</h3>
+                <button type="button" onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1.5">
+                <p class="font-bold">בדיקה מהירה אם מופיעה שגיאת הרשאות:</p>
+                <p>1. <em>Authentication → Sign-in method</em> ← ודאי ש-<strong>Anonymous</strong> מופעל (Enabled).</p>
+                <p>2. <em>Firestore Database → Rules</em> ← הדביקי ולחצי <strong>Publish</strong>:</p>
+                <pre dir="ltr" class="bg-slate-900 text-emerald-300 p-2 rounded-lg text-[11px] overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+            </div>
+            <textarea id="firebase-config-input" rows="6" dir="ltr"
+                placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+                class="w-full p-3 border border-slate-300 rounded-xl text-xs font-mono focus:border-navy-700"></textarea>
+            <div>
+                <label for="new-pin-input" class="block text-xs font-semibold text-slate-700 mb-1">קוד PIN חדש למנהלת (אופציונלי)</label>
+                <input type="text" id="new-pin-input" placeholder="לדוגמה: 4820"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-navy-700">
+            </div>
+            <p id="config-error" class="hidden text-xs text-red-600 font-medium"></p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button type="button" onclick="clearSavedFirebaseConfig()" class="px-3 py-2 text-xs text-red-700 hover:bg-red-50 rounded-lg border border-red-200">
+                    איפוס הגדרות ענן
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeConfigModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">ביטול</button>
+                    <button type="button" onclick="saveFirebaseConfigFromModal()" class="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg">שמירה והתחברות</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- טוסט -->
+    <div id="toast-notification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-white/15">
+        <span id="toast-text"></span>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         const STORAGE_KEY = 'bet_shemesh_petition_signatures_v1';
         const LETTER_STORAGE_KEY = 'bet_shemesh_petition_letter_v1';
+        const FIREBASE_CONFIG_STORAGE_KEY = 'bet_shemesh_petition_firebase_config_v1';
+        const ADMIN_PIN_STORAGE_KEY = 'bet_shemesh_petition_admin_pin_v1';
+        const DEFAULT_ADMIN_PIN = '2026';
         const SIGNATURE_GOAL = 100;
+        const FIREBASE_APP_NAME = 'petition-cloud-app';
+        const appId = typeof window.__app_id === 'string' && window.__app_id.trim()
+            ? window.__app_id.trim()
+            : 'bet-shemesh-emuna-petition';
 
-        // טעינת חתימות לדוגמה רק אם אין עדיין נתונים שמורים
         const DEFAULT_SIGNATURES = [
             {
                 id: 'demo-1',
@@ -372,7 +503,8 @@
                 classroom: 'פעוטון',
                 contactInfo: '',
                 personalNote: 'חשוב מאוד שלילדים תהיה סביבה בטוחה ויציבה.',
-                createdAt: new Date(Date.now() - 86400000 * 2).toLocaleDateString('he-IL')
+                createdAt: new Date(Date.now() - 86400000 * 2).toLocaleDateString('he-IL'),
+                createdAtMs: Date.now() - 86400000 * 2
             },
             {
                 id: 'demo-2',
@@ -381,7 +513,8 @@
                 classroom: 'בוגרים',
                 contactInfo: '',
                 personalNote: 'מצטרף בשמחה לבקשה המוצדקת.',
-                createdAt: new Date(Date.now() - 86400000).toLocaleDateString('he-IL')
+                createdAt: new Date(Date.now() - 86400000).toLocaleDateString('he-IL'),
+                createdAtMs: Date.now() - 86400000
             },
             {
                 id: 'demo-3',
@@ -390,34 +523,87 @@
                 classroom: 'תינוקייה',
                 contactInfo: '',
                 personalNote: '',
-                createdAt: new Date().toLocaleDateString('he-IL')
+                createdAt: new Date().toLocaleDateString('he-IL'),
+                createdAtMs: Date.now()
             }
         ];
 
-        // שליפת חתימות מהזיכרון המקומי
-        function getSignatures() {
+        let signaturesCache = [];
+        let isCloudEnabled = false;
+        let isAdminUnlocked = false;
+        let pendingAdminAction = null;
+        let firestoreDb = null;
+        let currentUser = null;
+        let unsubscribeSignatures = null;
+        let unsubscribeLetter = null;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const textEl = document.getElementById('toast-text');
+            if (!toast || !textEl) return;
+            textEl.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function resolveFirebaseConfig() {
+            try {
+                const saved = localStorage.getItem(FIREBASE_CONFIG_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.apiKey && parsed.projectId) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            if (window.PETITION_FIREBASE_CONFIG && typeof window.PETITION_FIREBASE_CONFIG === 'object') {
+                return window.PETITION_FIREBASE_CONFIG;
+            }
+            return null;
+        }
+
+        function updateSyncBanner(mode, customMessage) {
+            const banner = document.getElementById('sync-status-banner');
+            const textEl = document.getElementById('sync-status-text');
+            if (!banner || !textEl) return;
+
+            banner.classList.remove('hidden');
+            if (mode === 'live') {
+                banner.className = 'bg-emerald-50 border-b border-emerald-200 text-emerald-950 px-4 py-2.5 text-xs sm:text-sm';
+                textEl.innerHTML = '<strong>סנכרון פעיל בזמן אמת:</strong> החתימות ונוסח העצומה משותפים ומעודכנים לכל ההורים שנכנסים לקישור.';
+            } else if (mode === 'error') {
+                banner.className = 'bg-red-50 border-b border-red-200 text-red-950 px-4 py-2.5 text-xs sm:text-sm';
+                textEl.innerHTML = customMessage || '<strong>שגיאת חיבור ל-Firebase:</strong> מוצג גיבוי מקומי. ודאי ש-Anonymous Auth וכללי Firestore מופעלים.';
+            } else {
+                banner.className = 'bg-amber-50 border-b border-amber-200 text-amber-950 px-4 py-3 text-xs sm:text-sm';
+                textEl.innerHTML = '<strong>מצב מקומי בלבד:</strong> חתימות נשמרות רק בדפדפן המקומי.';
+            }
+            lucide.createIcons();
+        }
+
+        function getLocalSignatures() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SIGNATURES));
                     return DEFAULT_SIGNATURES;
                 }
-                return JSON.parse(raw);
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : DEFAULT_SIGNATURES;
             } catch (e) {
                 return DEFAULT_SIGNATURES;
             }
         }
 
-        // שמירת חתימות בזיכרון המקומי
-        function saveSignatures(list) {
+        function saveLocalSignatures(list) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-            } catch (e) {
-                console.error('שגיאה בשמירת החתימות', e);
-            }
+            } catch (e) {}
         }
 
-        // מניעת הזרקת קוד (XSS)
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -428,13 +614,19 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // רינדור מונה החתימות, פס ההתקדמות ורשימת החותמים
+        function getSignaturesCollectionRef() {
+            return collection(firestoreDb, 'artifacts', appId, 'public', 'data', 'petition_signatures');
+        }
+
+        function getLetterDocRef() {
+            return doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'petition_meta', 'letter');
+        }
+
         function renderUI() {
-            const signatures = getSignatures();
+            const signatures = signaturesCache;
             const count = signatures.length;
             const percent = Math.min(100, Math.round((count / SIGNATURE_GOAL) * 100));
 
-            // עדכון המונים והגרף
             document.getElementById('signature-count').textContent = count;
             document.getElementById('signature-goal').textContent = SIGNATURE_GOAL;
             document.getElementById('progress-percent').textContent = percent + '%';
@@ -444,21 +636,39 @@
             const listContainer = document.getElementById('signatures-list');
             const emptyState = document.getElementById('empty-state');
 
+            const adminBtnLabel = document.getElementById('admin-mode-label');
+            const adminToolbar = document.getElementById('admin-toolbar');
+            if (adminBtnLabel) {
+                adminBtnLabel.textContent = isAdminUnlocked ? 'מנהלת פעילה' : 'מצב מנהלת';
+            }
+            if (adminToolbar) {
+                adminToolbar.classList.toggle('hidden', !isAdminUnlocked);
+            }
+
             if (count === 0) {
                 listContainer.innerHTML = '';
                 emptyState.classList.remove('hidden');
+                refreshWhatsAppLinks(0);
                 return;
             }
 
             emptyState.classList.add('hidden');
-            // הצגת החתימות מהחדשה לישנה
-            const sorted = [...signatures].reverse();
+            const sorted = [...signatures].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
             listContainer.innerHTML = sorted.map(sig => `
                 <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 hover:bg-white hover:shadow-sm transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-1.5">
                             <h3 class="font-bold text-navy-900 text-base">${escapeHtml(sig.parentName)}</h3>
-                            ${sig.classroom ? `<span class="text-[11px] font-semibold bg-skysoft text-navy-800 px-2 py-0.5 rounded-full shrink-0">${escapeHtml(sig.classroom)}</span>` : ''}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${sig.classroom ? `<span class="text-[11px] font-semibold bg-skysoft text-navy-800 px-2 py-0.5 rounded-full">${escapeHtml(sig.classroom)}</span>` : ''}
+                                ${isAdminUnlocked ? `
+                                    <button type="button" onclick="deleteSignatureById('${escapeHtml(sig.id)}')" title="מחיקת חתימה"
+                                        class="text-red-600 hover:bg-red-50 p-1 rounded-lg transition">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
                         </div>
                         <p class="text-sm text-slate-600 mb-2">
                             הורה של: <strong class="text-slate-800">${escapeHtml(sig.childName)}</strong>
@@ -472,11 +682,80 @@
                 </div>
             `).join('');
 
+            refreshWhatsAppLinks(count);
             lucide.createIcons();
         }
 
-        // טיפול בשליחת טופס החתימה
-        document.getElementById('petition-form').addEventListener('submit', function(e) {
+        function buildShareText(count) {
+            const total = typeof count === 'number' ? count : signaturesCache.length;
+            const currentUrl = window.location.href;
+            return `הורים יקרים,\nאנו מתארגנים לעצומה משותפת לעיריית בית שמש בעקבות החשד להתעללות במעון "אמונה" בדרישה להחלפת הרשת.\nעד כה חתמו ${total} הורים!\n\nהיכנסו וחתמו עכשיו (שם ההורה ושם הילד):\n${currentUrl}`;
+        }
+
+        function refreshWhatsAppLinks(count) {
+            const text = buildShareText(count);
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            const mainLink = document.getElementById('whatsapp-share-link');
+            const modalLink = document.getElementById('modal-whatsapp-link');
+            if (mainLink) mainLink.href = url;
+            if (modalLink) modalLink.href = url;
+        }
+
+        function handleWhatsAppLinkClick(event) {
+            const text = buildShareText(signaturesCache.length);
+            copyTextToClipboard(text, false);
+            if (window.location.protocol === 'file:' || window.location.href.startsWith('about:')) {
+                event.preventDefault();
+                showToast('הקישור המקומי לא נפתח בווטסאפ – ההודעה הועתקה ללוח.');
+            }
+        }
+
+        function shareOnWhatsApp() {
+            const text = buildShareText(signaturesCache.length);
+            copyTextToClipboard(text, false);
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            if (window.location.protocol === 'file:' || window.location.href.startsWith('about:')) {
+                showToast('ההודעה הועתקה ללוח!');
+                return;
+            }
+            const opened = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!opened) {
+                showToast('החלון נחסם – ההודעה הועתקה ללוח.');
+            }
+        }
+
+        function copyTextToClipboard(text, notify = true) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    if (notify) showToast('הודעת השיתוף והקישור הועתקו ללוח.');
+                }).catch(() => fallbackCopy(text, notify));
+            } else {
+                fallbackCopy(text, notify);
+            }
+        }
+
+        function fallbackCopy(text, notify) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (notify) showToast('הודעת השיתוף והקישור הועתקו ללוח.');
+            } catch (e) {
+                if (notify) showToast('לא ניתן להעתיק אוטומטית בדפדפן זה.');
+            }
+        }
+
+        function copyShareMessage() {
+            copyTextToClipboard(buildShareText(signaturesCache.length), true);
+        }
+
+        document.getElementById('petition-form').addEventListener('submit', async function(e) {
             e.preventDefault();
 
             const parentName = document.getElementById('parentName').value.trim();
@@ -486,31 +765,146 @@
             const personalNote = document.getElementById('personalNote').value.trim();
             const consentCheck = document.getElementById('consentCheck').checked;
 
-            if (!parentName || !childName || !consentCheck) {
-                return;
-            }
+            if (!parentName || !childName || !consentCheck) return;
 
+            const nowMs = Date.now();
             const newSignature = {
-                id: 'sig-' + Date.now(),
+                id: 'sig-' + nowMs + '-' + Math.random().toString(36).slice(2, 7),
                 parentName,
                 childName,
                 classroom,
                 contactInfo,
                 personalNote,
-                createdAt: new Date().toLocaleDateString('he-IL')
+                createdAt: new Date(nowMs).toLocaleDateString('he-IL'),
+                createdAtMs: nowMs
             };
 
-            const signatures = getSignatures();
-            signatures.push(newSignature);
-            saveSignatures(signatures);
+            if (isCloudEnabled && firestoreDb && currentUser) {
+                try {
+                    const docRef = doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'petition_signatures', newSignature.id);
+                    await setDoc(docRef, {
+                        ...newSignature,
+                        uid: currentUser.uid,
+                        serverCreatedAt: serverTimestamp()
+                    });
+                    this.reset();
+                    openModal();
+                    return;
+                } catch (err) {
+                    console.error('שגיאה בשמירה ל-Firestore:', err);
+                    showToast('שגיאת הרשאות בענן – נשמר זמנית במכשיר.');
+                }
+            }
 
-            // איפוס הטופס ועדכון הממשק
+            const localList = getLocalSignatures();
+            localList.push(newSignature);
+            saveLocalSignatures(localList);
+            signaturesCache = localList;
             this.reset();
             renderUI();
             openModal();
         });
 
-        // פתיחה וסגירה של מודל התודה
+        async function syncLocalToCloud() {
+            if (!isCloudEnabled || !firestoreDb || !currentUser) {
+                showToast('אין חיבור פעיל לענן כרגע.');
+                return;
+            }
+            const localList = getLocalSignatures().filter(s => !String(s.id || '').startsWith('demo-'));
+            if (localList.length === 0) {
+                showToast('אין חתימות מקומיות חדשות להעלאה.');
+                return;
+            }
+            try {
+                for (const sig of localList) {
+                    const docRef = doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'petition_signatures', sig.id);
+                    await setDoc(docRef, {
+                        ...sig,
+                        uid: currentUser.uid,
+                        serverCreatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
+                showToast(`הועלו ${localList.length} חתימות לענן.`);
+            } catch (e) {
+                console.error('שגיאה בהעלאה לענן:', e);
+                showToast('שגיאה בהעלאת החתימות לענן.');
+            }
+        }
+
+        function getStoredAdminPin() {
+            try {
+                return localStorage.getItem(ADMIN_PIN_STORAGE_KEY) || DEFAULT_ADMIN_PIN;
+            } catch (e) {
+                return DEFAULT_ADMIN_PIN;
+            }
+        }
+
+        function requestAdminAction(action) {
+            if (isAdminUnlocked) {
+                if (action === 'export') exportToCSV();
+                return;
+            }
+            pendingAdminAction = action;
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-error').classList.add('hidden');
+            const modal = document.getElementById('pin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('pin-input').focus();
+        }
+
+        function closePinModal() {
+            pendingAdminAction = null;
+            const modal = document.getElementById('pin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('pin-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pin-input').value.trim();
+            if (entered === getStoredAdminPin()) {
+                isAdminUnlocked = true;
+                const actionToRun = pendingAdminAction;
+                closePinModal();
+                renderUI();
+                showToast('מצב מנהלת נפתח.');
+                if (actionToRun === 'export') exportToCSV();
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        });
+
+        function toggleAdminMode() {
+            if (isAdminUnlocked) lockAdminMode();
+            else requestAdminAction('unlock');
+        }
+
+        function lockAdminMode() {
+            isAdminUnlocked = false;
+            renderUI();
+            showToast('מצב מנהלת ננעל.');
+        }
+
+        async function deleteSignatureById(id) {
+            if (!isAdminUnlocked || !id) return;
+            if (isCloudEnabled && firestoreDb && currentUser) {
+                try {
+                    await deleteDoc(doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'petition_signatures', id));
+                    showToast('החתימה נמחקה מהרשימה המשותפת.');
+                    return;
+                } catch (e) {
+                    showToast('שגיאה במחיקת החתימה בענן.');
+                    return;
+                }
+            }
+            const filtered = getLocalSignatures().filter(s => s.id !== id);
+            saveLocalSignatures(filtered);
+            signaturesCache = filtered;
+            renderUI();
+            showToast('החתימה נמחקה.');
+        }
+
         function openModal() {
             const modal = document.getElementById('thank-you-modal');
             modal.classList.remove('hidden');
@@ -523,25 +917,10 @@
             modal.classList.remove('flex');
         }
 
-        // שיתוף מהיר בווטסאפ
-        function shareOnWhatsApp() {
-            const count = getSignatures().length;
-            const text = `הורים יקרים,\nאנו מתארגנים לעצומה משותפת לעיריית בית שמש בבקשה להחליף את רשת המעון לטובת ילדינו.\nעד כה חתמו ${count} הורים!\n\nהיכנסו וחתמו עכשיו (שם ההורה ושם הילד):\n${window.location.href}`;
-            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-
-        // ייצוא כל החתימות לקובץ CSV עם תמיכה בעברית (UTF-8 BOM)
         function exportToCSV() {
-            const signatures = getSignatures();
             const headers = ['שם ההורה', 'שם הילד/ה', 'קבוצה/כיתה', 'טלפון/אימייל (לאימות)', 'הערה אישית', 'תאריך חתימה'];
-
-            const escapeCsv = (val) => {
-                const str = String(val || '');
-                return `"${str.replace(/"/g, '""')}"`;
-            };
-
-            const rows = signatures.map(s => [
+            const escapeCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+            const rows = signaturesCache.map(s => [
                 escapeCsv(s.parentName),
                 escapeCsv(s.childName),
                 escapeCsv(s.classroom),
@@ -550,11 +929,9 @@
                 escapeCsv(s.createdAt)
             ].join(','));
 
-            // הוספת BOM כדי שאקסל יפתח עברית בצורה תקינה
             const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
-
             const link = document.createElement('a');
             link.href = url;
             link.setAttribute('download', `חתימות_עצומת_מעון_בית_שמש_${new Date().toLocaleDateString('he-IL').replace(/\./g, '-')}.csv`);
@@ -562,15 +939,13 @@
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
+            showToast('קובץ האקסל (CSV) הורד בהצלחה.');
         }
 
-        // עריכת נוסח העצומה
         function toggleLetterEdit() {
             const contentEl = document.getElementById('letter-content');
             const editorEl = document.getElementById('letter-editor');
-            const textarea = document.getElementById('letter-textarea');
-
-            textarea.value = contentEl.textContent.trim();
+            document.getElementById('letter-textarea').value = contentEl.innerText.trim();
             contentEl.classList.add('hidden');
             editorEl.classList.remove('hidden');
         }
@@ -580,31 +955,196 @@
             document.getElementById('letter-content').classList.remove('hidden');
         }
 
-        function saveLetterEdit() {
+        async function saveLetterEdit() {
             const newText = document.getElementById('letter-textarea').value.trim();
-            if (newText) {
-                document.getElementById('letter-content').textContent = newText;
+            if (!newText) return;
+            const paragraphs = newText.split(/\n+/).filter(Boolean);
+            document.getElementById('letter-content').innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+            if (isCloudEnabled && firestoreDb && currentUser) {
                 try {
-                    localStorage.setItem(LETTER_STORAGE_KEY, newText);
-                } catch (e) {}
+                    await setDoc(getLetterDocRef(), { text: newText, updatedAt: serverTimestamp() }, { merge: true });
+                    showToast('נוסח העצומה עודכן לכל ההורים.');
+                } catch (e) {
+                    showToast('שגיאה בשמירת הנוסח בענן.');
+                }
+            } else {
+                try { localStorage.setItem(LETTER_STORAGE_KEY, newText); } catch (e) {}
+                showToast('נוסח העצומה נשמר מקומית.');
             }
             cancelLetterEdit();
         }
 
-        // טעינת נוסח מכתב שמור בעת טעינת הדף
-        function loadSavedLetter() {
+        function loadLocalLetterIfExists() {
             try {
                 const saved = localStorage.getItem(LETTER_STORAGE_KEY);
                 if (saved) {
-                    document.getElementById('letter-content').textContent = saved;
+                    const paragraphs = saved.split(/\n+/).filter(Boolean);
+                    document.getElementById('letter-content').innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
                 }
             } catch (e) {}
         }
 
-        // אתחול ראשוני
+        function openConfigModal() {
+            const existing = resolveFirebaseConfig();
+            document.getElementById('firebase-config-input').value = existing ? JSON.stringify(existing, null, 2) : '';
+            document.getElementById('new-pin-input').value = '';
+            document.getElementById('config-error').classList.add('hidden');
+            const modal = document.getElementById('config-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById('config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveFirebaseConfigFromModal() {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            const newPin = document.getElementById('new-pin-input').value.trim();
+            const errEl = document.getElementById('config-error');
+
+            if (newPin) {
+                if (newPin.length < 4) {
+                    errEl.textContent = 'קוד PIN חייב להכיל לפחות 4 תווים.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                localStorage.setItem(ADMIN_PIN_STORAGE_KEY, newPin);
+            }
+
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed.apiKey || !parsed.projectId) {
+                        errEl.textContent = 'האובייקט חייב לכלול לפחות apiKey ו-projectId.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                    localStorage.setItem(FIREBASE_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+                } catch (e) {
+                    errEl.textContent = 'JSON לא תקין. ודאי שהעתקת את האובייקט במלואו.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            closeConfigModal();
+            initRealtimeBackend();
+        }
+
+        function clearSavedFirebaseConfig() {
+            localStorage.removeItem(FIREBASE_CONFIG_STORAGE_KEY);
+            window.PETITION_FIREBASE_CONFIG = null;
+            closeConfigModal();
+            initRealtimeBackend();
+            showToast('הגדרות הענן אופסו.');
+        }
+
+        async function initRealtimeBackend() {
+            if (typeof unsubscribeSignatures === 'function') { unsubscribeSignatures(); unsubscribeSignatures = null; }
+            if (typeof unsubscribeLetter === 'function') { unsubscribeLetter(); unsubscribeLetter = null; }
+
+            const config = resolveFirebaseConfig();
+            if (!config) {
+                isCloudEnabled = false;
+                signaturesCache = getLocalSignatures();
+                loadLocalLetterIfExists();
+                updateSyncBanner('local');
+                renderUI();
+                return;
+            }
+
+            try {
+                const app = getApps().some(a => a.name === FIREBASE_APP_NAME)
+                    ? getApp(FIREBASE_APP_NAME)
+                    : initializeApp(config, FIREBASE_APP_NAME);
+                const auth = getAuth(app);
+                firestoreDb = getFirestore(app);
+
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+                isCloudEnabled = true;
+                updateSyncBanner('live');
+
+                onAuthStateChanged(auth, (user) => { currentUser = user; });
+
+                unsubscribeSignatures = onSnapshot(
+                    getSignaturesCollectionRef(),
+                    (snapshot) => {
+                        const cloudList = [];
+                        snapshot.forEach((docSnap) => {
+                            const data = docSnap.data() || {};
+                            cloudList.push({
+                                id: docSnap.id,
+                                parentName: data.parentName || '',
+                                childName: data.childName || '',
+                                classroom: data.classroom || '',
+                                contactInfo: data.contactInfo || '',
+                                personalNote: data.personalNote || '',
+                                createdAt: data.createdAt || '',
+                                createdAtMs: typeof data.createdAtMs === 'number' ? data.createdAtMs : 0
+                            });
+                        });
+                        signaturesCache = cloudList;
+                        renderUI();
+                    },
+                    (err) => {
+                        console.error('שגיאת האזנה לחתימות:', err);
+                        isCloudEnabled = false;
+                        signaturesCache = getLocalSignatures();
+                        updateSyncBanner('error', '<strong>שגיאת הרשאות ב-Firestore:</strong> ודאי ש-Anonymous Auth וכללי הקריאה/כתיבה מופעלים בפרויקט.');
+                        renderUI();
+                    }
+                );
+
+                unsubscribeLetter = onSnapshot(
+                    getLetterDocRef(),
+                    (docSnap) => {
+                        if (docSnap.exists()) {
+                            const data = docSnap.data() || {};
+                            if (data.text) {
+                                const paragraphs = String(data.text).split(/\n+/).filter(Boolean);
+                                document.getElementById('letter-content').innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+                            }
+                        }
+                    },
+                    () => {}
+                );
+            } catch (err) {
+                console.error('אתחול Firebase נכשל:', err);
+                isCloudEnabled = false;
+                signaturesCache = getLocalSignatures();
+                loadLocalLetterIfExists();
+                updateSyncBanner('error');
+                renderUI();
+            }
+        }
+
+        window.shareOnWhatsApp = shareOnWhatsApp;
+        window.handleWhatsAppLinkClick = handleWhatsAppLinkClick;
+        window.copyShareMessage = copyShareMessage;
+        window.toggleLetterEdit = toggleLetterEdit;
+        window.cancelLetterEdit = cancelLetterEdit;
+        window.saveLetterEdit = saveLetterEdit;
+        window.requestAdminAction = requestAdminAction;
+        window.closePinModal = closePinModal;
+        window.toggleAdminMode = toggleAdminMode;
+        window.lockAdminMode = lockAdminMode;
+        window.deleteSignatureById = deleteSignatureById;
+        window.syncLocalToCloud = syncLocalToCloud;
+        window.openConfigModal = openConfigModal;
+        window.closeConfigModal = closeConfigModal;
+        window.saveFirebaseConfigFromModal = saveFirebaseConfigFromModal;
+        window.clearSavedFirebaseConfig = clearSavedFirebaseConfig;
+        window.closeModal = closeModal;
+
         window.addEventListener('DOMContentLoaded', () => {
-            loadSavedLetter();
-            renderUI();
+            refreshWhatsAppLinks(0);
+            initRealtimeBackend();
             lucide.createIcons();
         });
     </script>
