@@ -495,38 +495,7 @@ service cloud.firestore {
             ? window.__app_id.trim()
             : 'bet-shemesh-emuna-petition';
 
-        const DEFAULT_SIGNATURES = [
-            {
-                id: 'demo-1',
-                parentName: 'מיכל כהן',
-                childName: 'אורי',
-                classroom: 'פעוטון',
-                contactInfo: '',
-                personalNote: 'חשוב מאוד שלילדים תהיה סביבה בטוחה ויציבה.',
-                createdAt: new Date(Date.now() - 86400000 * 2).toLocaleDateString('he-IL'),
-                createdAtMs: Date.now() - 86400000 * 2
-            },
-            {
-                id: 'demo-2',
-                parentName: 'דוד לוי',
-                childName: 'שירה',
-                classroom: 'בוגרים',
-                contactInfo: '',
-                personalNote: 'מצטרף בשמחה לבקשה המוצדקת.',
-                createdAt: new Date(Date.now() - 86400000).toLocaleDateString('he-IL'),
-                createdAtMs: Date.now() - 86400000
-            },
-            {
-                id: 'demo-3',
-                parentName: 'תמר אברהמי',
-                childName: 'יואב',
-                classroom: 'תינוקייה',
-                contactInfo: '',
-                personalNote: '',
-                createdAt: new Date().toLocaleDateString('he-IL'),
-                createdAtMs: Date.now()
-            }
-        ];
+        const DEFAULT_SIGNATURES = [];
 
         let signaturesCache = [];
         let isCloudEnabled = false;
