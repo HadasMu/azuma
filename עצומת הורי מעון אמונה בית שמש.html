@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>עצומה: דורשים מענה ראוי והחלפת רשת המעון בבית שמש</title>
+    <!-- טעינת Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- טעינת פונט Heebo מגוגל פונטס -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- אייקונים מ-Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heebo: ['Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0f2342',
+                            800: '#16325c',
+                            700: '#1f447a',
+                            600: '#2b5ca3',
+                        },
+                        skysoft: '#e8f1fa',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #f4f7fb;
+            color: #1e293b;
+        }
+        /* אנימציה רכה לפס ההתקדמות */
+        .progress-fill {
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* עיצוב עדין לפוקוס בשדות הטופס */
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(31, 68, 122, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- סרגל עליון (Header) -->
+    <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white/10 p-2 rounded-lg">
+                    <i data-lucide="file-signature" class="w-5 h-5 text-sky-300"></i>
+                </div>
+                <span class="font-bold text-base sm:text-lg tracking-tight">עצומת הורי בית שמש</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="shareOnWhatsApp()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition shadow-sm">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">שתף בווטסאפ</span>
+                    <span class="sm:hidden">שיתוף</span>
+                </button>
+                <a href="#sign-section" class="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition shadow-sm">
+                    חתמו עכשיו
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- אזור פתיחה ראשי (Hero Section) -->
+    <section class="bg-gradient-to-b from-navy-900 via-navy-800 to-navy-700 text-white pt-10 pb-14 px-4 sm:px-6 relative overflow-hidden">
+        <!-- עיטור רקע עדין -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-300 blur-3xl"></div>
+            <div class="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-blue-400 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-sky-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-full mb-5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                מוגש לראש העיר והנהלת עיריית בית שמש – אגף החינוך והגיל הרך
+            </span>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight mb-4">
+                עצומה: דורשים מענה ראוי והחלפת רשת המעון בבית שמש
+            </h1>
+            <p class="text-sky-100 text-base sm:text-lg md:text-xl font-normal max-w-2xl mx-auto mb-8 leading-relaxed">
+                פנייה משותפת של הורי ילדי המעון אל ראש העיר והנהלת עיריית בית שמש בבקשה להבטיח לילדינו סביבה חינוכית בטוחה, יציבה ומיטבית.
+            </p>
+
+            <!-- כרטיס מד חתימות (Progress Card) -->
+            <div class="bg-white text-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl max-w-xl mx-auto text-right">
+                <div class="flex items-end justify-between mb-2">
+                    <div>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">סה"כ חתימות שאספנו</p>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="signature-count" class="text-3xl sm:text-4xl font-extrabold text-navy-900">0</span>
+                            <span class="text-slate-500 text-sm sm:text-base">מתוך יעד של <strong id="signature-goal">100</strong> חתימות</span>
+                        </div>
+                    </div>
+                    <span id="progress-percent" class="text-lg sm:text-xl font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl">0%</span>
+                </div>
+                <!-- פס התקדמות -->
+                <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                    <div id="progress-bar" class="progress-fill h-full bg-gradient-to-l from-emerald-500 to-teal-600 rounded-full" style="width: 0%;"></div>
+                </div>
+                <p class="text-xs text-slate-500 mt-3 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-navy-700"></i>
+                    כל חתימה נוספת מחזקת את פנייתנו הרשמית לעירייה.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- תוכן מרכזי: מכתב העצומה + טופס חתימה -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- עמודה ימנית (7/12): נוסח העצומה הרשמי -->
+            <div class="lg:col-span-7 space-y-6">
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="bg-skysoft px-6 py-4 border-b border-blue-100 flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-2 text-navy-900 font-bold text-lg">
+                            <i data-lucide="scroll-text" class="w-5 h-5 text-navy-700"></i>
+                            נוסח העצומה לעירייה
+                        </div>
+                        <button id="toggle-edit-btn" onclick="toggleLetterEdit()" class="text-xs font-medium text-navy-700 hover:text-navy-900 bg-white border border-blue-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            <span>עריכת הנוסח</span>
+                        </button>
+                    </div>
+
+                    <div class="p-6 sm:p-8 text-slate-700 leading-8 text-base sm:text-[17px]">
+                        <div class="mb-5 pb-4 border-b border-slate-100 text-sm sm:text-base text-slate-600">
+                            <p><strong class="text-navy-900">לכבוד:</strong> ראש העיר בית שמש, הנהלת העירייה, אגף החינוך והמחלקה לגיל הרך</p>
+                            <p><strong class="text-navy-900">הנדון:</strong> פנייה דחופה של הורי מעון "אמונה" בבית שמש – דרישה להחלפת רשת הפעלת המעון בעקבות חשד להתעללות ואובדן אמון מוחלט</p>
+                        </div>
+
+                        <!-- תצוגת המכתב -->
+                        <div id="letter-content" class="space-y-4">
+                            <p>אנו, החתומים מטה, הורים לפעוטות וילדים הרשומים במעון "אמונה" בבית שמש, פונים אליכם בדחיפות ומתוך דאגה עמוקה לביטחונם, שלומם ורווחתם של ילדינו.</p>
+                            <p>פנייתנו הדחופה מגיעה בעקבות החשד החמור להתעללות במעון "אמונה" בבית שמש, כפי שפורסם בתקשורת (<a href="https://www.mako.co.il/men-men_news/Article-ef2babc4d72a2a1033.htm" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:text-blue-900 underline font-semibold">לצפייה בכתבה שפורסמה במאקו</a>).</p>
+                            <p>שנות הגיל הרך הן השנים הרגישות והקריטיות ביותר בחייו של כל ילד. זכותם הבסיסית של ילדינו לשהות במסגרת חינוכית בטוחה, מוגנת וראויה – ושלנו ההורים לדעת בלב שלם כי ילדינו נמצאים בידיים נאמנות ואחראיות.</p>
+                            <p>בעקבות המקרה הקשה וההתנהלות לאחריו, אנו מודיעים בצורה ברורה כי <strong>אין לנו עוד אמון במנהלת המעון וברשת "אמונה"</strong>. למרבה הצער, רשת "אמונה" אינה עונה לפניות ההורים, לא לקחה אחריות על המתרחש במעון שבאחריותה, ומסכמת את הכל באמירה המקוממת <strong>"לא ידעתי"</strong>. תשובה כזו והתעלמות מהצורך בשקיפות ובדין וחשבון אינן מקובלות עלינו בשום אופן.</p>
+                            <p>מעבר לאובדן האמון המוחלט, חשוב להדגיש כי מדובר במבנה מרכזי וחיוני בעיר. ללא שינוי יסודי והחלפת המפעיל לקראת שנת הלימודים הבאה, הורים רבים צפויים להימנע מרישום אליו – מה שיהפוך מבנה מרכזי לחסר תועלת וייצור עומס כבד ומיותר על שאר המעונות באזור. החלפת הרשת כבר עכשיו היא הפתרון הנכון הן לביטחון הילדים והן לתכנון העירוני התקין של בית שמש.</p>
+                            <p>אנו סבורים כי המשך הפעלת המעון תחת רשת "אמונה" מסכן את אמון הקהילה ואינו עונה על הסטנדרט הבסיסי הנדרש לשמירה על ביטחון ילדי בית שמש.</p>
+                            <p>אי לכך, אנו דורשים מראש העיר ומהנהלת עיריית בית שמש להפעיל את סמכותם באופן מיידי, להתערב במצב, ולהחליף את רשת "אמונה" ברשת אחרת / מפעיל מקצועי, אחראי ושקוף, שייקח אחריות מלאה על ביטחונם ורווחתם של הפעוטות עוד לפני פתיחת שנת הלימודים הבאה.</p>
+                            <p>נשמח להיפגש בהקדם עם נציגי העירייה ואגף הגיל הרך לקידום פתרון מיידי ומיטבי עבור ילדינו.</p>
+                            <p>בכבוד רב ובציפייה למענה דחוף,<br><strong>הורי ילדי המעון, בית שמש.</strong></p>
+                        </div>
+
+                        <!-- אזור עריכת המכתב (מוסתר כברירת מחדל) -->
+                        <div id="letter-editor" class="hidden space-y-3">
+                            <textarea id="letter-textarea" rows="12" class="w-full p-4 border border-slate-300 rounded-xl text-slate-800 text-sm sm:text-base leading-relaxed focus:border-navy-700"></textarea>
+                            <div class="flex items-center gap-2 justify-end">
+                                <button onclick="cancelLetterEdit()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition">ביטול</button>
+                                <button onclick="saveLetterEdit()" class="px-4 py-2 text-sm bg-navy-800 hover:bg-navy-900 text-white font-medium rounded-lg transition">שמירת נוסח</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- מדוע החתימה חשובה -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-start gap-3">
+                        <div class="bg-skysoft text-navy-700 p-2 rounded-lg shrink-0">
+                            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm">טובת הילדים</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">סביבה בטוחה, יציבה ומיטבית לפעוטות שלנו.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-start gap-3">
+                        <div class="bg-skysoft text-navy-700 p-2 rounded-lg shrink-0">
+                            <i data-lucide="eye" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm">שקיפות ואמון</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">התנהלות פתוחה ומכבדת מול קהילת ההורים.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-start gap-3">
+                        <div class="bg-skysoft text-navy-700 p-2 rounded-lg shrink-0">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm">כוח משותף</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">ככל שיותר הורים יחתמו, פנייתנו לעירייה חזקה יותר.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- עמודה שמאלית (5/12): טופס חתימה -->
+            <div id="sign-section" class="lg:col-span-5 lg:sticky lg:top-24 scroll-mt-20">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-navy-800 text-white px-6 py-5">
+                        <h2 class="text-xl font-bold flex items-center gap-2">
+                            <i data-lucide="pen-tool" class="w-5 h-5 text-amber-400"></i>
+                            הצטרפו וחתמו על העצומה
+                        </h2>
+                        <p class="text-sky-100 text-sm mt-1">מלאו את הפרטים כדי להוסיף את חתימתכם לפנייה לעירייה.</p>
+                    </div>
+
+                    <form id="petition-form" class="p-6 space-y-4">
+                        <!-- שם מלא של ההורה -->
+                        <div>
+                            <label for="parentName" class="block text-sm font-semibold text-slate-700 mb-1">
+                                שם מלא של ההורה <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="parentName" required placeholder="לדוגמה: ישראל ישראלי"
+                                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition">
+                        </div>
+
+                        <!-- שם הילד/ה -->
+                        <div>
+                            <label for="childName" class="block text-sm font-semibold text-slate-700 mb-1">
+                                שם הילד/ה <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="childName" required placeholder="לדוגמה: נועה"
+                                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition">
+                        </div>
+
+                        <!-- קבוצה / כיתה -->
+                        <div>
+                            <label for="classroom" class="block text-sm font-semibold text-slate-700 mb-1">
+                                קבוצה / כיתה <span class="text-slate-400 font-normal text-xs">(רשות)</span>
+                            </label>
+                            <select id="classroom"
+                                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-navy-700 transition">
+                                <option value="">בחרו קבוצה...</option>
+                                <option value="תינוקייה">תינוקייה</option>
+                                <option value="פעוטון">פעוטון</option>
+                                <option value="בוגרים">בוגרים</option>
+                            </select>
+                        </div>
+
+                        <!-- טלפון או אימייל -->
+                        <div>
+                            <label for="contactInfo" class="block text-sm font-semibold text-slate-700 mb-1">
+                                טלפון או אימייל <span class="text-slate-400 font-normal text-xs">(רשות - לאימות בלבד)</span>
+                            </label>
+                            <input type="text" id="contactInfo" placeholder="050-0000000 / name@mail.com"
+                                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition">
+                            <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                                <i data-lucide="lock" class="w-3 h-3"></i>
+                                שדה זה <strong>אינו</strong> מפורסם בפומבי ונועד לאימות פנימי מול העירייה בלבד.
+                            </p>
+                        </div>
+
+                        <!-- הערה אישית -->
+                        <div>
+                            <label for="personalNote" class="block text-sm font-semibold text-slate-700 mb-1">
+                                הערה אישית קצרה <span class="text-slate-400 font-normal text-xs">(רשות)</span>
+                            </label>
+                            <textarea id="personalNote" rows="2" placeholder="אפשר להוסיף משפט קצר של תמיכה..."
+                                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition resize-none"></textarea>
+                        </div>
+
+                        <!-- צ'קבוקס אישור -->
+                        <div class="pt-1">
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" id="consentCheck" required
+                                    class="mt-1 w-4 h-4 rounded border-slate-300 text-navy-800 focus:ring-navy-700">
+                                <span class="text-xs sm:text-sm text-slate-700 leading-snug">
+                                    אני מאשר/ת את חתימתי על עצומה זו והעברתה לעיריית בית שמש. <span class="text-red-500">*</span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- כפתור שליחה -->
+                        <button type="submit"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base py-3.5 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            חתום/חתמי על העצומה
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- אזור רשימת חותמים וייצוא לעירייה -->
+        <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-50/70">
+                <div>
+                    <h2 class="text-xl font-bold text-navy-900 flex items-center gap-2">
+                        <i data-lucide="users-round" class="w-5 h-5 text-navy-700"></i>
+                        רשימת ההורים שחתמו
+                        <span id="list-badge-count" class="bg-navy-100 text-navy-800 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">מוצגים שמות ההורים והילדים בלבד (פרטי הקשר נשמרים חסויים).</p>
+                </div>
+
+                <!-- כפתורי פעולה: שיתוף וייצוא אקסל -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="shareOnWhatsApp()"
+                        class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        שתף בווטסאפ
+                    </button>
+                    <button onclick="exportToCSV()"
+                        class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        ייצוא חתימות לאקסל (CSV)
+                    </button>
+                </div>
+            </div>
+
+            <!-- רשימת החתימות -->
+            <div class="p-6">
+                <div id="signatures-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- החתימות ירונדרו כאן באמצעות JS -->
+                </div>
+                <div id="empty-state" class="hidden text-center py-10 text-slate-400">
+                    <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
+                    <p class="text-sm font-medium">עדיין לא נאספו חתימות. היו הראשונים לחתום!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- פוטר -->
+    <footer class="bg-slate-900 text-slate-400 py-8 px-4 text-center text-xs sm:text-sm mt-12">
+        <div class="max-w-4xl mx-auto space-y-2">
+            <p class="text-slate-200 font-medium">יוזמה פרטית של הורי ילדי המעון – בית שמש</p>
+            <p>הנתונים בעמוד זה נשמרים מקומית בדפדפן וניתנים לייצוא מסודר לקובץ אקסל (CSV) עבור הגשה לעירייה.</p>
+        </div>
+    </footer>
+
+    <!-- מודל הודעת תודה (במקום alert) -->
+    <div id="thank-you-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="check-circle" class="w-9 h-9"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-navy-900 mb-2">תודה על החתימה!</h3>
+            <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+                חתימתך נוספה בהצלחה לעצומה. כדי שנגיע ליעד במהירות, נשמח אם תשתף/תשתפי את העצומה בקבוצת הווטסאפ של ההורים.
+            </p>
+            <div class="flex flex-col gap-2.5">
+                <button onclick="shareOnWhatsApp(); closeModal();"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    שליחה לקבוצת ההורים בווטסאפ
+                </button>
+                <button onclick="closeModal()"
+                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 rounded-xl transition">
+                    סגירה וחזרה לעצומה
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // קבועים והגדרות
+        const STORAGE_KEY = 'bet_shemesh_petition_signatures_v1';
+        const LETTER_STORAGE_KEY = 'bet_shemesh_petition_letter_v1';
+        const SIGNATURE_GOAL = 100;
+
+        // טעינת חתימות לדוגמה רק אם אין עדיין נתונים שמורים
+        const DEFAULT_SIGNATURES = [
+            {
+                id: 'demo-1',
+                parentName: 'מיכל כהן',
+                childName: 'אורי',
+                classroom: 'פעוטון',
+                contactInfo: '',
+                personalNote: 'חשוב מאוד שלילדים תהיה סביבה בטוחה ויציבה.',
+                createdAt: new Date(Date.now() - 86400000 * 2).toLocaleDateString('he-IL')
+            },
+            {
+                id: 'demo-2',
+                parentName: 'דוד לוי',
+                childName: 'שירה',
+                classroom: 'בוגרים',
+                contactInfo: '',
+                personalNote: 'מצטרף בשמחה לבקשה המוצדקת.',
+                createdAt: new Date(Date.now() - 86400000).toLocaleDateString('he-IL')
+            },
+            {
+                id: 'demo-3',
+                parentName: 'תמר אברהמי',
+                childName: 'יואב',
+                classroom: 'תינוקייה',
+                contactInfo: '',
+                personalNote: '',
+                createdAt: new Date().toLocaleDateString('he-IL')
+            }
+        ];
+
+        // שליפת חתימות מהזיכרון המקומי
+        function getSignatures() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SIGNATURES));
+                    return DEFAULT_SIGNATURES;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return DEFAULT_SIGNATURES;
+            }
+        }
+
+        // שמירת חתימות בזיכרון המקומי
+        function saveSignatures(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.error('שגיאה בשמירת החתימות', e);
+            }
+        }
+
+        // מניעת הזרקת קוד (XSS)
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // רינדור מונה החתימות, פס ההתקדמות ורשימת החותמים
+        function renderUI() {
+            const signatures = getSignatures();
+            const count = signatures.length;
+            const percent = Math.min(100, Math.round((count / SIGNATURE_GOAL) * 100));
+
+            // עדכון המונים והגרף
+            document.getElementById('signature-count').textContent = count;
+            document.getElementById('signature-goal').textContent = SIGNATURE_GOAL;
+            document.getElementById('progress-percent').textContent = percent + '%';
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('list-badge-count').textContent = count;
+
+            const listContainer = document.getElementById('signatures-list');
+            const emptyState = document.getElementById('empty-state');
+
+            if (count === 0) {
+                listContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            // הצגת החתימות מהחדשה לישנה
+            const sorted = [...signatures].reverse();
+            listContainer.innerHTML = sorted.map(sig => `
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 hover:bg-white hover:shadow-sm transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="font-bold text-navy-900 text-base">${escapeHtml(sig.parentName)}</h3>
+                            ${sig.classroom ? `<span class="text-[11px] font-semibold bg-skysoft text-navy-800 px-2 py-0.5 rounded-full shrink-0">${escapeHtml(sig.classroom)}</span>` : ''}
+                        </div>
+                        <p class="text-sm text-slate-600 mb-2">
+                            הורה של: <strong class="text-slate-800">${escapeHtml(sig.childName)}</strong>
+                        </p>
+                        ${sig.personalNote ? `<p class="text-xs text-slate-600 bg-white border border-slate-100 rounded-lg p-2.5 italic leading-relaxed">"${escapeHtml(sig.personalNote)}"</p>` : ''}
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-3 flex items-center gap-1">
+                        <i data-lucide="calendar" class="w-3 h-3"></i>
+                        ${escapeHtml(sig.createdAt)}
+                    </p>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // טיפול בשליחת טופס החתימה
+        document.getElementById('petition-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const parentName = document.getElementById('parentName').value.trim();
+            const childName = document.getElementById('childName').value.trim();
+            const classroom = document.getElementById('classroom').value;
+            const contactInfo = document.getElementById('contactInfo').value.trim();
+            const personalNote = document.getElementById('personalNote').value.trim();
+            const consentCheck = document.getElementById('consentCheck').checked;
+
+            if (!parentName || !childName || !consentCheck) {
+                return;
+            }
+
+            const newSignature = {
+                id: 'sig-' + Date.now(),
+                parentName,
+                childName,
+                classroom,
+                contactInfo,
+                personalNote,
+                createdAt: new Date().toLocaleDateString('he-IL')
+            };
+
+            const signatures = getSignatures();
+            signatures.push(newSignature);
+            saveSignatures(signatures);
+
+            // איפוס הטופס ועדכון הממשק
+            this.reset();
+            renderUI();
+            openModal();
+        });
+
+        // פתיחה וסגירה של מודל התודה
+        function openModal() {
+            const modal = document.getElementById('thank-you-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('thank-you-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // שיתוף מהיר בווטסאפ
+        function shareOnWhatsApp() {
+            const count = getSignatures().length;
+            const text = `הורים יקרים,\nאנו מתארגנים לעצומה משותפת לעיריית בית שמש בבקשה להחליף את רשת המעון לטובת ילדינו.\nעד כה חתמו ${count} הורים!\n\nהיכנסו וחתמו עכשיו (שם ההורה ושם הילד):\n${window.location.href}`;
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        // ייצוא כל החתימות לקובץ CSV עם תמיכה בעברית (UTF-8 BOM)
+        function exportToCSV() {
+            const signatures = getSignatures();
+            const headers = ['שם ההורה', 'שם הילד/ה', 'קבוצה/כיתה', 'טלפון/אימייל (לאימות)', 'הערה אישית', 'תאריך חתימה'];
+
+            const escapeCsv = (val) => {
+                const str = String(val || '');
+                return `"${str.replace(/"/g, '""')}"`;
+            };
+
+            const rows = signatures.map(s => [
+                escapeCsv(s.parentName),
+                escapeCsv(s.childName),
+                escapeCsv(s.classroom),
+                escapeCsv(s.contactInfo),
+                escapeCsv(s.personalNote),
+                escapeCsv(s.createdAt)
+            ].join(','));
+
+            // הוספת BOM כדי שאקסל יפתח עברית בצורה תקינה
+            const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `חתימות_עצומת_מעון_בית_שמש_${new Date().toLocaleDateString('he-IL').replace(/\./g, '-')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // עריכת נוסח העצומה
+        function toggleLetterEdit() {
+            const contentEl = document.getElementById('letter-content');
+            const editorEl = document.getElementById('letter-editor');
+            const textarea = document.getElementById('letter-textarea');
+
+            textarea.value = contentEl.textContent.trim();
+            contentEl.classList.add('hidden');
+            editorEl.classList.remove('hidden');
+        }
+
+        function cancelLetterEdit() {
+            document.getElementById('letter-editor').classList.add('hidden');
+            document.getElementById('letter-content').classList.remove('hidden');
+        }
+
+        function saveLetterEdit() {
+            const newText = document.getElementById('letter-textarea').value.trim();
+            if (newText) {
+                document.getElementById('letter-content').textContent = newText;
+                try {
+                    localStorage.setItem(LETTER_STORAGE_KEY, newText);
+                } catch (e) {}
+            }
+            cancelLetterEdit();
+        }
+
+        // טעינת נוסח מכתב שמור בעת טעינת הדף
+        function loadSavedLetter() {
+            try {
+                const saved = localStorage.getItem(LETTER_STORAGE_KEY);
+                if (saved) {
+                    document.getElementById('letter-content').textContent = saved;
+                }
+            } catch (e) {}
+        }
+
+        // אתחול ראשוני
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedLetter();
+            renderUI();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
