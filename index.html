@@ -4,15 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>עצומה: דורשים מענה ראוי והחלפת רשת המעון בבית שמש</title>
-    <!-- טעינת Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- טעינת פונט Heebo מגוגל פונטס -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- אייקונים מ-Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- הגדרות Firebase לסנכרון בזמן אמת בין כל ההורים -->
     <script>
         window.__app_id = window.__app_id || 'bet-shemesh-emuna-petition';
         window.PETITION_FIREBASE_CONFIG = window.__firebase_config
@@ -64,7 +60,6 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
-    <!-- סרגל עליון (Header) -->
     <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
@@ -90,7 +85,6 @@
         </div>
     </header>
 
-    <!-- באנר סטטוס סנכרון -->
     <div id="sync-status-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-950 px-4 py-3 text-xs sm:text-sm">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="flex items-start sm:items-center gap-2">
@@ -103,7 +97,6 @@
         </div>
     </div>
 
-    <!-- אזור פתיחה ראשי (Hero Section) -->
     <section class="bg-gradient-to-b from-navy-900 via-navy-800 to-navy-700 text-white pt-10 pb-14 px-4 sm:px-6 relative overflow-hidden">
         <div class="absolute inset-0 opacity-10 pointer-events-none">
             <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-300 blur-3xl"></div>
@@ -122,7 +115,6 @@
                 פנייה משותפת של הורי ילדי המעון אל ראש העיר והנהלת עיריית בית שמש בבקשה להבטיח לילדינו סביבה חינוכית בטוחה, יציבה ומיטבית.
             </p>
 
-            <!-- כרטיס מד חתימות -->
             <div class="bg-white text-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl max-w-xl mx-auto text-right">
                 <div class="flex items-end justify-between mb-2">
                     <div>
@@ -145,11 +137,9 @@
         </div>
     </section>
 
-    <!-- תוכן מרכזי -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-            <!-- נוסח העצומה -->
             <div class="lg:col-span-7 space-y-6">
                 <article class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                     <div class="bg-skysoft px-6 py-4 border-b border-blue-100 flex items-center justify-between flex-wrap gap-2">
@@ -191,7 +181,6 @@
                     </div>
                 </article>
 
-                <!-- מדוע החתימה חשובה -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-start gap-3">
                         <div class="bg-skysoft text-navy-700 p-2 rounded-lg shrink-0">
@@ -223,7 +212,6 @@
                 </div>
             </div>
 
-            <!-- טופס חתימה -->
             <div id="sign-section" class="lg:col-span-5 lg:sticky lg:top-24 scroll-mt-20">
                 <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
                     <div class="bg-navy-800 text-white px-6 py-5">
@@ -276,14 +264,6 @@
                             </p>
                         </div>
 
-                        <div>
-                            <label for="personalNote" class="block text-sm font-semibold text-slate-700 mb-1">
-                                הערה אישית קצרה <span class="text-slate-400 font-normal text-xs">(רשות)</span>
-                            </label>
-                            <textarea id="personalNote" rows="2" placeholder="אפשר להוסיף משפט קצר של תמיכה..."
-                                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:border-navy-700 transition resize-none"></textarea>
-                        </div>
-
                         <div class="pt-1">
                             <label class="flex items-start gap-2.5 cursor-pointer select-none">
                                 <input type="checkbox" id="consentCheck" required
@@ -304,7 +284,6 @@
             </div>
         </div>
 
-        <!-- רשימת חותמים וייצוא לעירייה -->
         <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-50/70">
                 <div>
@@ -340,7 +319,6 @@
                 </div>
             </div>
 
-            <!-- סרגל ניהול למנהלת -->
             <div id="admin-toolbar" class="hidden px-6 py-3.5 bg-amber-50/90 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
                 <div class="flex items-center gap-2 text-amber-950 font-medium">
                     <i data-lucide="unlock" class="w-4 h-4 text-amber-700"></i>
@@ -376,7 +354,6 @@
         </div>
     </footer>
 
-    <!-- מודל תודה -->
     <div id="thank-you-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl">
             <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -404,7 +381,6 @@
         </div>
     </div>
 
-    <!-- מודל PIN -->
     <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-right">
             <h3 class="text-lg font-extrabold text-navy-900 mb-1">אימות מנהלת העצומה</h3>
@@ -423,7 +399,6 @@
         </div>
     </div>
 
-    <!-- מודל הגדרות Firebase -->
     <div id="config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl text-right space-y-4">
             <div class="flex items-center justify-between">
@@ -466,7 +441,6 @@ service cloud.firestore {
         </div>
     </div>
 
-    <!-- טוסט -->
     <div id="toast-notification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-white/15">
         <span id="toast-text"></span>
     </div>
@@ -495,6 +469,7 @@ service cloud.firestore {
             ? window.__app_id.trim()
             : 'bet-shemesh-emuna-petition';
 
+        // ברירת מחדל ריקה ללא חתימות דמה כדי להתחיל מאפס
         const DEFAULT_SIGNATURES = [];
 
         let signaturesCache = [];
@@ -557,6 +532,7 @@ service cloud.firestore {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
+                    // שמירת רשימה ריקה כברירת מחדל
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SIGNATURES));
                     return DEFAULT_SIGNATURES;
                 }
@@ -642,7 +618,6 @@ service cloud.firestore {
                         <p class="text-sm text-slate-600 mb-2">
                             הורה של: <strong class="text-slate-800">${escapeHtml(sig.childName)}</strong>
                         </p>
-                        ${sig.personalNote ? `<p class="text-xs text-slate-600 bg-white border border-slate-100 rounded-lg p-2.5 italic leading-relaxed">"${escapeHtml(sig.personalNote)}"</p>` : ''}
                     </div>
                     <p class="text-[11px] text-slate-400 mt-3 flex items-center gap-1">
                         <i data-lucide="calendar" class="w-3 h-3"></i>
@@ -731,7 +706,6 @@ service cloud.firestore {
             const childName = document.getElementById('childName').value.trim();
             const classroom = document.getElementById('classroom').value;
             const contactInfo = document.getElementById('contactInfo').value.trim();
-            const personalNote = document.getElementById('personalNote').value.trim();
             const consentCheck = document.getElementById('consentCheck').checked;
 
             if (!parentName || !childName || !consentCheck) return;
@@ -743,7 +717,6 @@ service cloud.firestore {
                 childName,
                 classroom,
                 contactInfo,
-                personalNote,
                 createdAt: new Date(nowMs).toLocaleDateString('he-IL'),
                 createdAtMs: nowMs
             };
@@ -887,14 +860,13 @@ service cloud.firestore {
         }
 
         function exportToCSV() {
-            const headers = ['שם ההורה', 'שם הילד/ה', 'קבוצה/כיתה', 'טלפון/אימייל (לאימות)', 'הערה אישית', 'תאריך חתימה'];
+            const headers = ['שם ההורה', 'שם הילד/ה', 'קבוצה/כיתה', 'טלפון/אימייל (לאימות)', 'תאריך חתימה'];
             const escapeCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
             const rows = signaturesCache.map(s => [
                 escapeCsv(s.parentName),
                 escapeCsv(s.childName),
                 escapeCsv(s.classroom),
                 escapeCsv(s.contactInfo),
-                escapeCsv(s.personalNote),
                 escapeCsv(s.createdAt)
             ].join(','));
 
@@ -1053,7 +1025,6 @@ service cloud.firestore {
                                 childName: data.childName || '',
                                 classroom: data.classroom || '',
                                 contactInfo: data.contactInfo || '',
-                                personalNote: data.personalNote || '',
                                 createdAt: data.createdAt || '',
                                 createdAtMs: typeof data.createdAtMs === 'number' ? data.createdAtMs : 0
                             });
